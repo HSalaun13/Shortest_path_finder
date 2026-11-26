@@ -1,4 +1,7 @@
 
+import datetime
+
+
 game_map = [
     ["S", ".", ".", "#", "."],
     [".", ".", ".", "#", "."],
@@ -7,11 +10,11 @@ game_map = [
 ]
 
 
-def calculate_distance(row, column, dest_row, dest_col):
-    """Calculate the distance to the destination."""
+def calculate_distance(row, column, dest_row, dest_column):
+    """Calculate the distance to the destination (calculations)."""
 
     row_difference = dest_row - row
-    column_difference = dest_col - column
+    column_difference = dest_column - column
 
     if row_difference < 0:
         row_difference = -row_difference
@@ -25,7 +28,7 @@ def calculate_distance(row, column, dest_row, dest_col):
 
 
 def display_map(game_map, row, column):
-    """Display the map and the player's position."""
+    """Display the map and the player's position (matrix, loops)."""
 
     row_index = 0
 
@@ -46,7 +49,7 @@ def display_map(game_map, row, column):
 
 
 def is_valid_move(row, column):
-    """Check if the position is inside the map."""
+    """Check if the position is inside the map (conditionals)."""
 
     if row >= 0 and row <= 3:
         if column >= 0 and column <= 4:
@@ -65,7 +68,7 @@ def good_pos(row, column, game_map):
 
 
 def player_movement(row, column, direction):
-    """Calculate the player's new position."""
+    """Calculate the new position according to the direction."""
 
     new_row = row
     new_column = column
@@ -85,8 +88,29 @@ def player_movement(row, column, direction):
     return new_row, new_column
 
 
+def normalize_direction(direction):
+    """Clean the player's input (string manipulation)."""
+
+    direction = direction.strip()
+    direction = direction.lower()
+
+    return direction
+
+
+def is_valid_direction(direction):
+    """Check if the direction is valid (string comparison)."""
+
+    if direction == "up" or direction == "down":
+        return True
+
+    if direction == "left" or direction == "right":
+        return True
+
+    return False
+
+
 def count_moves(movement_history):
-    """Count the movements made by the player."""
+    """Count the movements stored in a list (list, loop)."""
 
     number_of_moves = 0
 
@@ -97,11 +121,14 @@ def count_moves(movement_history):
 
 
 def save_game(movement_history):
-    """Save the completed game in a text file."""
+    """Save the completed game in a text file (files, library)."""
+
+    current_date = datetime.datetime.now()
+    date_text = current_date.strftime("%Y-%m-%d %H:%M")
 
     file = open("game_history.txt", "a")
 
-    file.write("Game completed\n")
+    file.write("Game completed: " + date_text + "\n")
     file.write("Moves: " + str(count_moves(movement_history)) + "\n")
     file.write("Directions: ")
 
@@ -112,21 +139,31 @@ def save_game(movement_history):
 
     file.close()
 
+    print("Game saved.")
+
 
 def display_saved_games():
-    """Display the games saved in the text file."""
+    """Read and display previous games (files, strings)."""
 
-    file = open("game_history.txt", "a")
-    file.close()
+    try:
+        file = open("game_history.txt", "r")
 
-    file = open("game_history.txt", "r")
+        number_of_games = 0
 
-    print("\nPrevious games:")
+        print("\nPrevious games:")
 
-    for line in file:
-        print(line, end="")
+        for line in file:
+            if "Game completed" in line:
+                number_of_games = number_of_games + 1
 
-    file.close()
+            print(line, end="")
+
+        file.close()
+
+        print("\nNumber of saved games:", number_of_games)
+
+    except FileNotFoundError:
+        print("\nNo saved games yet.")
 
 
 def menu():
@@ -135,7 +172,8 @@ def menu():
     choice = ""
 
     while choice != "3":
-        print("\n1. Start game")
+        print("\n===== SHORTEST PATH FINDER =====")
+        print("1. Start game")
         print("2. Previous games")
         print("3. Exit")
 
@@ -156,7 +194,9 @@ def menu():
 
 
 def tests():
-    """Test the main functions of the program."""
+    """Test the main functions with simple test cases."""
+
+    print("\n===== TESTS =====")
 
     if calculate_distance(0, 0, 3, 4) == 7:
         print("Distance test: OK")
@@ -164,14 +204,14 @@ def tests():
         print("Distance test: ERROR")
 
     if is_valid_move(2, 3) == True:
-        print("Valid move test: OK")
+        print("Valid position test: OK")
     else:
-        print("Valid move test: ERROR")
+        print("Valid position test: ERROR")
 
     if is_valid_move(5, 2) == False:
-        print("Invalid move test: OK")
+        print("Outside map test: OK")
     else:
-        print("Invalid move test: ERROR")
+        print("Outside map test: ERROR")
 
     if good_pos(0, 1, game_map) == True:
         print("Free position test: OK")
@@ -190,12 +230,24 @@ def tests():
     else:
         print("Movement test: ERROR")
 
+    if normalize_direction("  UP  ") == "up":
+        print("String test: OK")
+    else:
+        print("String test: ERROR")
+
+    if is_valid_direction("left") == True:
+        print("Direction test: OK")
+    else:
+        print("Direction test: ERROR")
+
     movement_history = ["right", "down", "left"]
 
     if count_moves(movement_history) == 3:
         print("List test: OK")
     else:
         print("List test: ERROR")
+
+    print("================\n")
 
 
 def main():
@@ -208,6 +260,8 @@ def main():
     destination_column = 4
 
     movement_history = []
+
+    print("\nReach D and avoid the obstacles (#).")
 
     while row != destination_row or column != destination_column:
 
@@ -224,16 +278,9 @@ def main():
             "Enter a direction (up, down, left, right): "
         )
 
-        direction = direction.strip().lower()
+        direction = normalize_direction(direction)
 
-        if direction == "up" or direction == "down":
-            valid_direction = True
-        elif direction == "left" or direction == "right":
-            valid_direction = True
-        else:
-            valid_direction = False
-
-        if valid_direction == True:
+        if is_valid_direction(direction):
 
             new_row, new_column = player_movement(
                 row, column, direction
@@ -254,6 +301,8 @@ def main():
 
         else:
             print("Invalid direction.")
+
+    display_map(game_map, row, column)
 
     print("\nYou reached the destination!")
     print("Total moves:", count_moves(movement_history))
