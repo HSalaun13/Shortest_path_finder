@@ -1,4 +1,6 @@
-
+"""
+This is my project, about finding the shortest path in a generated map, with movements, obstacles and boundaries of the map
+"""
 import datetime
 
 
@@ -11,7 +13,12 @@ game_map = [
 
 
 def calculate_distance(row, column, dest_row, dest_column):
-    """Calculate the distance to the destination (calculations)."""
+      """
+    Input: The player's position and the destination position.
+    Process: Calculate the horizontal and vertical differences
+    and add them together.
+    Output: Return the distance between the two positions.
+    """
 
     row_difference = dest_row - row
     column_difference = dest_column - column
@@ -28,7 +35,12 @@ def calculate_distance(row, column, dest_row, dest_column):
 
 
 def display_map(game_map, row, column):
-    """Display the map and the player's position (matrix, loops)."""
+    """
+    Input: The game map and the player's current position.
+    Process: Go through the matrix and display each cell.
+    Display P at the player's position.
+    Output: Print the map in the terminal.
+    """
 
     row_index = 0
 
@@ -49,7 +61,11 @@ def display_map(game_map, row, column):
 
 
 def is_valid_move(row, column):
-    """Check if the position is inside the map (conditionals)."""
+    """
+    Input: The new row and column of the player.
+    Process: Check if the position is inside the map boundaries.
+    Output: Return True if the position is valid, otherwise False.
+    """
 
     if row >= 0 and row <= 3:
         if column >= 0 and column <= 4:
@@ -59,7 +75,11 @@ def is_valid_move(row, column):
 
 
 def good_pos(row, column, game_map):
-    """Check if the position is free of obstacles."""
+     """
+    Input: The new position and the game map.
+    Process: Check if the selected cell contains an obstacle.
+    Output: Return True if the position is free, otherwise False.
+    """
 
     if game_map[row][column] == "#":
         return False
@@ -68,7 +88,12 @@ def good_pos(row, column, game_map):
 
 
 def player_movement(row, column, direction):
-    """Calculate the new position according to the direction."""
+    """
+    Input: The player's current position and the chosen direction.
+    Process: Calculate the new row and column according to
+    the direction entered.
+    Output: Return the new position of the player.
+    """
 
     new_row = row
     new_column = column
@@ -89,7 +114,12 @@ def player_movement(row, column, direction):
 
 
 def normalize_direction(direction):
-    """Clean the player's input (string manipulation)."""
+    """
+    Input: The direction entered by the player.
+    Process: Remove unnecessary spaces and convert the text
+    to lowercase.
+    Output: Return the normalized direction.
+    """
 
     direction = direction.strip()
     direction = direction.lower()
@@ -98,7 +128,12 @@ def normalize_direction(direction):
 
 
 def is_valid_direction(direction):
-    """Check if the direction is valid (string comparison)."""
+    """
+    Input: The direction entered by the player.
+    Process: Compare the direction with the four possible
+    movements.
+    Output: Return True if the direction is valid, otherwise False.
+    """
 
     if direction == "up" or direction == "down":
         return True
@@ -110,7 +145,11 @@ def is_valid_direction(direction):
 
 
 def count_moves(movement_history):
-    """Count the movements stored in a list (list, loop)."""
+    """
+    Input: The list containing the player's movements.
+    Process: Count each movement in the list.
+    Output: Return the total number of movements.
+    """
 
     number_of_moves = 0
 
@@ -121,7 +160,12 @@ def count_moves(movement_history):
 
 
 def save_game(movement_history):
-    """Save the completed game in a text file (files, library)."""
+    """
+    Input: The list containing the movements of the completed game.
+    Process: Get the current date and time and write the game
+    information into the history file.
+    Output: Save the game in game_history.txt.
+    """
 
     current_date = datetime.datetime.now()
     date_text = current_date.strftime("%Y-%m-%d %H:%M")
@@ -143,7 +187,11 @@ def save_game(movement_history):
 
 
 def display_saved_games():
-    """Read and display previous games (files, strings)."""
+    """
+    Input: The game history text file.
+    Process: Read the file and count the completed games.
+    Output: Display the previous games in the terminal.
+    """
 
     try:
         file = open("game_history.txt", "r")
@@ -167,7 +215,11 @@ def display_saved_games():
 
 
 def menu():
-    """Display the menu and process the player's choice."""
+    """
+    Input: The option entered by the user.
+    Process: Display the menu and execute the selected option.
+    Output: Start a game, display previous games or exit.
+    """
 
     choice = ""
 
@@ -194,7 +246,12 @@ def menu():
 
 
 def tests():
-    """Test the main functions with simple test cases."""
+     """
+    Input: Predefined test values for the different functions.
+    Process: Execute the tests and compare the results
+    with the expected values.
+    Output: Display OK or ERROR for each test.
+    """
 
     print("\n===== TESTS =====")
 
@@ -251,7 +308,12 @@ def tests():
 
 
 def main():
-    """Run one game of Shortest Path Finder."""
+    """
+    Input: The directions entered by the player.
+    Process: Run the game, validate movements, update the
+    player's position and record valid movements.
+    Output: Display the completed game and save its history.
+    """
 
     row = 0
     column = 0
